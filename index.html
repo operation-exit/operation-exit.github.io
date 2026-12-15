@@ -659,5 +659,43 @@
   updateMissionBar();
   updateFooterStats(MILESTONES.findIndex(m => new Date(m.date) > new Date()));
 </script>
+
+<!-- Private compensation planning section -->
+<section id="grant-tracker" style="margin-top:56px;padding:26px;background:#121826;border:1px solid #242E42;border-radius:14px">
+  <div style="font:12px monospace;letter-spacing:.08em;color:#45D5C6;margin-bottom:10px">COMPENSATION PLANNING · EQUITY GRANT</div>
+  <h2 style="font-size:clamp(22px,4vw,30px);margin-bottom:8px">Equity grant price tracker</h2>
+  <p style="color:#8A93A6;max-width:62ch;margin-bottom:20px">Tracks the 20-trading-session average of NetApp (NTAP) closing prices through January 14, 2027, ahead of the expected January 15 grant date. This is an estimate; the official grant notice governs.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+    <div style="padding:16px;background:#171F30;border-radius:10px"><div style="font:11px monospace;color:#8A93A6">20-SESSION AVERAGE</div><div id="rsuAverage" style="font:700 28px monospace;color:#FF9F1C;margin-top:8px">—</div></div>
+    <div style="padding:16px;background:#171F30;border-radius:10px"><div style="font:11px monospace;color:#8A93A6">LATEST ELIGIBLE CLOSE</div><div id="rsuLatest" style="font:700 28px monospace;color:#FF9F1C;margin-top:8px">—</div><div id="rsuLatestDate" style="font:11px monospace;color:#8A93A6;margin-top:5px">Waiting for price data</div></div>
+    <div style="padding:16px;background:#171F30;border-radius:10px"><div style="font:11px monospace;color:#8A93A6">ESTIMATED SHARE COUNT</div><div id="rsuShares" style="font:700 28px monospace;color:#FF9F1C;margin-top:8px">—</div><div style="font:11px;color:#8A93A6;margin-top:5px">Based on your grant input</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px">
+    <label style="font-size:12px;color:#8A93A6">Grant value (USD)<input id="rsuGrant" type="number" min="1" inputmode="decimal" placeholder="Enter grant value" style="display:block;width:100%;margin-top:7px;padding:11px;border:1px solid #242E42;border-radius:8px;background:#0A0E14;color:#EBEAE5;font-size:16px"></label>
+    <label style="font-size:12px;color:#8A93A6">Scenario share price (USD)<input id="rsuScenario" type="number" min=".01" step=".01" inputmode="decimal" placeholder="Optional scenario" style="display:block;width:100%;margin-top:7px;padding:11px;border:1px solid #242E42;border-radius:8px;background:#0A0E14;color:#EBEAE5;font-size:16px"></label>
+  </div>
+  <div id="rsuScenarioResult" style="color:#45D5C6;font:13px monospace;margin-top:10px"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button id="rsuSave" type="button" style="padding:9px 14px;border:0;border-radius:8px;background:#FF9F1C;color:#0A0E14;font-weight:700;cursor:pointer">Save on this device</button><button id="rsuClear" type="button" style="padding:9px 14px;border:1px solid #242E42;border-radius:8px;background:transparent;color:#EBEAE5;cursor:pointer">Clear inputs</button><span id="rsuFeedStatus" style="align-self:center;color:#8A93A6;font:11px monospace">PRICE FEED · LOADING</span></div>
+  <div style="overflow-x:auto;margin-top:18px"><table style="width:100%;border-collapse:collapse;font:12px monospace"><thead><tr style="color:#8A93A6"><th style="text-align:left;padding:9px;border-bottom:1px solid #242E42">DATE</th><th style="text-align:right;padding:9px;border-bottom:1px solid #242E42">CLOSE (USD)</th></tr></thead><tbody id="rsuRows"><tr><td colspan="2" style="padding:10px;color:#8A93A6">Waiting for price data…</td></tr></tbody></table></div>
+  <p style="font-size:11px;color:#8A93A6;margin-top:14px">Your grant and scenario inputs are stored only in this browser's local storage. Price history is public market data and may be delayed. No grant value is sent to the server.</p>
+</section>
+<script>
+(()=>{
+ const cutoff='2027-01-14',grantKey='operationExitGrantUsd',scenarioKey='operationExitScenario';
+ const $=id=>document.getElementById(id),money=n=>Number.isFinite(n)?'
+</html>
++n.toFixed(2):'—';
+ let avg=null;
+ function calc(){const g=Number($('rsuGrant').value),p=Number($('rsuScenario').value);$('rsuShares').textContent=g>0&&avg>0?Math.floor(g/avg).toLocaleString():'—';$('rsuScenarioResult').textContent=g>0&&p>0?'Scenario: '+Math.floor(g/p).toLocaleString()+' shares at '+money(p):''}
+ $('rsuGrant').value=localStorage.getItem(grantKey)||'';
+ $('rsuScenario').value=localStorage.getItem(scenarioKey)||'';
+ $('rsuGrant').addEventListener('input',calc);$('rsuScenario').addEventListener('input',calc);
+ $('rsuSave').addEventListener('click',()=>{const g=Number($('rsuGrant').value),p=Number($('rsuScenario').value);g>0?localStorage.setItem(grantKey,g):localStorage.removeItem(grantKey);p>0?localStorage.setItem(scenarioKey,p):localStorage.removeItem(scenarioKey);calc();$('rsuFeedStatus').textContent='INPUTS SAVED LOCALLY'});
+ $('rsuClear').addEventListener('click',()=>{localStorage.removeItem(grantKey);localStorage.removeItem(scenarioKey);$('rsuGrant').value='';$('rsuScenario').value='';calc()});
+ async function load(){try{const r=await fetch('./data/ntap.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();const rows=(d.prices||[]).filter(x=>x.date<=cutoff).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);avg=rows.length===20?rows.reduce((s,x)=>s+x.close,0)/20:null;$('rsuAverage').textContent=money(avg);$('rsuLatest').textContent=rows.length?money(rows[rows.length-1].close):'—';$('rsuLatestDate').textContent=rows.length?rows[rows.length-1].date:'No eligible close yet';$('rsuFeedStatus').textContent=rows.length+'/20 SESSIONS · '+(d.updatedAt||'NOT UPDATED');$('rsuRows').innerHTML=rows.length?rows.slice().reverse().map(x=>'<tr><td style="padding:9px;border-bottom:1px solid #242E42;color:#8A93A6">'+x.date+'</td><td style="text-align:right;padding:9px;border-bottom:1px solid #242E42">'+money(x.close)+'</td></tr>').join(''):'<tr><td colspan="2" style="padding:10px;color:#8A93A6">No eligible prices yet. The feed refreshes on weekdays.</td></tr>';calc()}catch(e){$('rsuFeedStatus').textContent='PRICE FEED UNAVAILABLE';$('rsuRows').innerHTML='<tr><td colspan="2" style="padding:10px;color:#E7495B">Could not load price history. Check the automated refresh workflow.</td></tr>'}}
+ calc();load();
+})();
+</script>
+
 </body>
 </html>
