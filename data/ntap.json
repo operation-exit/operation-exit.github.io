@@ -2,12 +2,8 @@
   "symbol": "NTAP",
   "currency": "USD",
   "source": "Yahoo Finance chart endpoint",
-  "updatedAt": "2026-12-17T03:23:42+00:00",
+  "updatedAt": "2026-12-18T02:32:59+00:00",
   "prices": [
-    {
-      "date": "2026-06-17",
-      "close": 154.81
-    },
     {
       "date": "2026-06-18",
       "close": 159.71
@@ -511,6 +507,10 @@
     {
       "date": "2026-12-16",
       "close": 177.62
+    },
+    {
+      "date": "2026-12-17",
+      "close": 190.74
     }
   ]
 }
