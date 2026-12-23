@@ -3,7 +3,7 @@ import os
 import urllib.request
 from datetime import datetime, timezone
 
-URL = "https://query1.finance.yahoo.com/v8/finance/chart/NTAP?range=6mo&interval=1d&events=history"
+URL = f"https://query1.finance.yahoo.com/v8/finance/chart/NTAP?range=6mo&interval=1d&events=history&_={int(datetime.now(timezone.utc).timestamp())}"
 request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
 with urllib.request.urlopen(request, timeout=30) as response:
     payload = json.load(response)
