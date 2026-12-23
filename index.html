@@ -57,7 +57,7 @@ function render(data){
  document.getElementById("dataStatus").textContent=count+" of 20 closes available";
  document.getElementById("progressBar").style.width=(count/20*100)+"%";
 }
-fetch("./data/ntap.json").then(r=>{if(!r.ok)throw new Error("Price file unavailable");return r.json();}).then(render).catch(()=>{
+fetch("./data/ntap.json?ts="+Date.now(), {cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Price file unavailable");return r.json();}).then(render).catch(()=>{
  document.getElementById("dataStatus").textContent="Price data temporarily unavailable";
  document.getElementById("sessionRows").innerHTML=sessions.map(d=>'<tr><td>'+dateFmt(d)+'</td><td>—</td><td class="avg">—</td><td><span class="status">Pending</span></td></tr>').join("");
 });
