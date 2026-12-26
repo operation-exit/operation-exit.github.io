@@ -2,7 +2,7 @@
   "symbol": "NTAP",
   "currency": "USD",
   "source": "Yahoo Finance chart endpoint",
-  "updatedAt": "2026-12-25T03:15:50+00:00",
+  "updatedAt": "2026-12-26T03:12:48+00:00",
   "prices": [
     {
       "date": "2026-06-25",
